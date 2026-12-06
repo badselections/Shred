@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#f2f1f5" />
+<title>Shred — Digital Document Shredder</title>
+<style>
+:root{--bg:#f1f0f4;--ink:#22232a;--muted:#8c8c98;--red:#df5260;--line:#e3e2e8;--card:#fff;--shadow:0 22px 60px #25243a16}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;min-height:100vh;padding:28px 34px 42px;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.04em;font-size:22px}.brandmark{width:38px;height:38px;border-radius:12px;background:#252630;color:white;display:grid;place-items:center;font-size:19px}.brand small{display:block;color:#9695a0;font-size:10px;letter-spacing:.16em;font-weight:700;margin-top:2px}.secure{font-size:12px;color:#777985;background:#e8e7ed;border:1px solid #dedde5;padding:9px 13px;border-radius:30px;display:flex;gap:7px;align-items:center}.secure i{width:7px;height:7px;border-radius:50%;background:#50b783;display:inline-block}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:46px;align-items:center;padding:58px 0 30px}.stage{min-height:690px;background:linear-gradient(145deg,#f8f7fa,#ecebf1);border:1px solid #e4e3e9;border-radius:30px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:28px 28px 34px}.stage:before{content:"";position:absolute;width:460px;height:460px;border-radius:50%;background:#fff8;filter:blur(65px);top:80px;left:calc(50% - 230px);pointer-events:none}.stagehead{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;color:#777985;font-size:12px;letter-spacing:.02em}.filemeta{display:flex;align-items:center;gap:9px}.pdficon{width:27px;height:31px;border:1.5px solid #d35a66;border-radius:5px;color:#d35a66;font-size:8px;font-weight:800;display:grid;place-items:center}.status{background:#fff;border:1px solid #f0d9dc;color:#d34f5c;border-radius:20px;padding:7px 11px;font-weight:650;font-size:11px;display:flex;align-items:center;gap:6px}.status.done{color:#278b63;border-color:#cce8da;background:#f5fffa}.paper-zone{position:relative;flex:1;width:100%;display:grid;place-items:center;min-height:520px;perspective:1000px}.paper{position:relative;width:min(340px,72%);height:460px;background:#fff;box-shadow:0 18px 38px #25243a22,0 2px 7px #25243a12;padding:34px 30px;transform:rotate(-1deg);transition:transform .5s,opacity .4s;overflow:hidden;z-index:2}.paper:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff9 48%,transparent 60%);pointer-events:none}.doc-title{text-align:center;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:.07em;margin:0 0 8px}.doc-sub{text-align:center;color:#777;font:italic 8px Georgia;margin-bottom:22px}.doc-line{height:4px;background:#e5e5e5;border-radius:5px;margin:8px 0}.doc-line.short{width:65%}.doc-line.mid{width:83%}.doc-section{font:700 8px Georgia;margin:15px 0 5px}.doc-copy{font:7px/1.6 Georgia;color:#666}.signature{display:flex;justify-content:space-between;margin-top:30px}.signature span{width:43%;border-top:1px solid #ccc;padding-top:5px;color:#999;font:7px Georgia}.paper.uploaded{padding:0;background:#fff}.paper.uploaded iframe{width:100%;height:100%;border:0;background:#fff}.paper.shredding{animation:paperCollapse 1.3s cubic-bezier(.6,0,.8,.3) forwards}.paper.shredded{opacity:0;transform:scale(.08) translateY(150px);pointer-events:none}
+@keyframes paperCollapse{0%{transform:rotate(-1deg) scale(1);opacity:1;filter:none}35%{transform:rotate(2deg) scale(.94,.78);filter:blur(.3px)}70%{transform:rotate(-4deg) scale(.48,.23) translateY(80px);opacity:.8;filter:blur(1px)}100%{transform:rotate(5deg) scale(.08,.04) translateY(170px);opacity:0;filter:blur(3px)}}
+.shred-particle{position:absolute;z-index:5;width:var(--w);height:var(--h);background:linear-gradient(90deg,#fff,#e8e7e7);box-shadow:0 2px 5px #5552;left:var(--x);top:var(--y);opacity:0;transform:rotate(var(--r));animation:fly var(--dur) cubic-bezier(.15,.65,.35,1) var(--delay) forwards}@keyframes fly{0%{opacity:0;transform:translate(0,0) rotate(var(--r)) scale(.8)}12%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--spin)) scale(.35)}}
+.empty-state{position:absolute;z-index:1;text-align:center;color:#a2a1aa;max-width:260px}.empty-state .upload-symbol{width:52px;height:52px;border:1.5px dashed #c5c4ce;border-radius:16px;display:grid;place-items:center;margin:0 auto 13px;font-size:23px}.empty-state b{display:block;color:#777985;font-size:13px;margin-bottom:5px}.empty-state span{font-size:11px}.paper-zone.has-file .empty-state{display:none}.paper-zone.is-shredded .empty-state{display:block}.paper-zone.is-shredded .empty-state .upload-symbol{border-color:#b8dcca;color:#36a276}
+.stagefoot{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;color:#9a99a3;font-size:11px}.pages{display:flex;gap:5px;align-items:center}.pages b{color:#555660;font-weight:650}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:50%;background:#c8c7d0}
+.panel{align-self:center}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.18em;color:#b15b64;margin-bottom:13px}.panel h1{font-size:clamp(36px,4vw,54px);line-height:1.04;letter-spacing:-.055em;margin:0 0 17px;font-weight:760}.panel h1 em{font-family:Georgia,serif;font-weight:400;color:#a7a5af}.intro{color:#85848f;font-size:14px;line-height:1.7;margin:0 0 28px;max-width:340px}.actions{display:grid;gap:10px}.primary,.secondary{height:54px;border-radius:15px;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s,box-shadow .2s}.primary{background:#252630;color:white;box-shadow:0 8px 18px #25263025}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 24px #25263030}.primary:disabled{opacity:.4;cursor:not-allowed;transform:none}.secondary{background:transparent;border:1px solid #d8d7df;color:#686873}.secondary:hover{background:#fff}.upload{font-size:12px;color:#9998a2;text-align:center;margin-top:14px}.upload label{color:#5f5e69;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.upload input{display:none}.hint{border-top:1px solid #dfdee5;margin-top:32px;padding-top:20px;display:flex;gap:11px;color:#9998a2;font-size:11px;line-height:1.55}.hint-icon{font-size:16px;color:#b15b64}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#252630;color:white;padding:12px 18px;border-radius:30px;font-size:12px;box-shadow:var(--shadow);transition:.3s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.app{padding:20px 18px 28px}.main{grid-template-columns:1fr;gap:30px;padding:34px 0 0}.stage{min-height:590px;padding:22px 18px 25px;border-radius:24px;order:1}.paper-zone{min-height:450px}.paper{height:390px;width:min(300px,78%);padding:28px 24px}.panel{order:0;text-align:center}.panel .intro{margin-left:auto;margin-right:auto}.actions{max-width:420px;margin:auto}.hint{max-width:420px;margin:25px auto 0;text-align:left}.secure{font-size:10px}.brand{font-size:19px}}
+@media(max-width:390px){.stage{min-height:540px}.paper-zone{min-height:400px}.paper{height:360px}.panel h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><div class="brand"><div class="brandmark">✳</div><div>SHRED<small>PRIVATE BY DESIGN</small></div></div><div class="secure"><i></i> Files stay on this device</div></header>
+  <main class="main">
+    <section class="stage" aria-label="Document preview">
+      <div class="stagehead"><div class="filemeta"><div class="pdficon">PDF</div><span id="filename">Lease-draft</span></div><div class="status" id="status"><span>▣</span> Ready to shred</div></div>
+      <div class="paper-zone" id="paperZone">
+        <div class="empty-state"><div class="upload-symbol">＋</div><b id="emptyTitle">Your document goes here</b><span>Upload a PDF to preview it, or try the sample document.</span></div>
+        <article class="paper" id="paper">
+          <h2 class="doc-title">RESIDENTIAL LEASE AGREEMENT</h2><div class="doc-sub">A simple agreement between the parties</div>
+          <div class="doc-copy">This Lease Agreement is entered into on March 3, 2026, by and between the property owner and the tenant listed below.</div>
+          <div class="doc-section">1. PREMISES</div><div class="doc-copy">The Owner agrees to lease the residential premises located at the address described in this agreement.</div>
+          <div class="doc-section">2. TERM</div><div class="doc-copy">The tenancy begins on April 1, 2026 and continues for a period of twelve months.</div>
+          <div class="doc-section">3. RENT</div><div class="doc-copy">The Tenant agrees to pay rent monthly in advance. Payment is due on the first day of each month.</div>
+          <div class="doc-section">4. SECURITY DEPOSIT</div><div class="doc-copy">A security deposit will be held during the term of this agreement, subject to its conditions.</div>
+          <div class="doc-section">5. UTILITIES</div><div class="doc-copy">The Tenant is responsible for utilities and services used at the premises unless agreed otherwise.</div>
+          <div class="doc-section">6. PETS</div><div class="doc-copy">Pets are permitted only with prior written approval from the Owner.</div>
+          <div class="signature"><span>Landlord</span><span>Tenant</span></div>
+        </article>
+      </div>
+      <div class="stagefoot"><div class="pages">▤ <b id="pageCount">3 pages</b> <span>·</span> <span id="fileSize">214 KB</span></div><div class="dots"><i></i><i></i><i></i></div></div>
+    </section>
+    <section class="panel">
+      <div class="eyebrow">A CLEAN DIGITAL EXIT</div>
+      <h1>Make it<br><em>disappear.</em></h1>
+      <p class="intro">Shred sensitive documents with a satisfying little moment of destruction. No complicated steps. Just let it go.</p>
+      <div class="actions">
+        <button class="primary" id="shredBtn"><span>▤</span> Shred document</button>
+        <button class="secondary" id="undoBtn" disabled><span>↶</span> Restore document</button>
+      </div>
+      <div class="upload">or <label for="fileInput">choose a PDF</label> from your device<input id="fileInput" type="file" accept="application/pdf,.pdf"></div>
+      <div class="hint"><span class="hint-icon">✦</span><span><b>Private by design.</b> This demo processes your selected file locally in your browser. It is not uploaded to a server.</span></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast">Document shredded.</div>
+<script>
+const paper=document.getElementById('paper'), zone=document.getElementById('paperZone'), shredBtn=document.getElementById('shredBtn'), undoBtn=document.getElementById('undoBtn'), statusEl=document.getElementById('status'), fileInput=document.getElementById('fileInput'), filename=document.getElementById('filename'), toast=document.getElementById('toast');
+let shredded=false, busy=false, fileUrl=null, selectedFile=null, toastTimer;
+function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
+function updateStatus(done){statusEl.className='status'+(done?' done':'');statusEl.innerHTML=done?'<span>✓</span> Shredded':'<span>▣</span> Ready to shred'}
+function particles(){const rect=paper.getBoundingClientRect(), parent=zone.getBoundingClientRect();for(let i=0;i<54;i++){const p=document.createElement('i');p.className='shred-particle';const x=rect.left-parent.left+Math.random()*rect.width*.9,y=rect.top-parent.top+rect.height*.65+Math.random()*35;p.style.setProperty('--x',x+'px');p.style.setProperty('--y',y+'px');p.style.setProperty('--w',(5+Math.random()*13)+'px');p.style.setProperty('--h',(12+Math.random()*30)+'px');p.style.setProperty('--r',(Math.random()*35-17)+'deg');p.style.setProperty('--tx',(Math.random()*440-220)+'px');p.style.setProperty('--ty',(180+Math.random()*340)+'px');p.style.setProperty('--spin',(Math.random()*900-450)+'deg');p.style.setProperty('--dur',(850+Math.random()*800)+'ms');p.style.setProperty('--delay',(Math.random()*360)+'ms');zone.appendChild(p);setTimeout(()=>p.remove(),2300)}}
+function shred(){if(busy||shredded)return;busy=true;shredBtn.disabled=true;particles();paper.classList.add('shredding');setTimeout(()=>{paper.classList.remove('shredding');paper.classList.add('shredded');zone.classList.add('is-shredded');shredded=true;busy=false;undoBtn.disabled=false;shredBtn.disabled=false;updateStatus(true);notify('Document shredded. Nice and clean.');},1350)}
+function restore(){if(busy||!shredded)return;busy=true;paper.classList.remove('shredded');zone.classList.remove('is-shredded');paper.style.transition='none';paper.style.opacity='0';paper.style.transform='scale(.08) translateY(120px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{paper.style.transition='transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s';paper.style.opacity='1';paper.style.transform='rotate(-1deg) scale(1)';setTimeout(()=>{busy=false;shredded=false;undoBtn.disabled=true;updateStatus(false);notify('Document restored.');},680)}))}
+shredBtn.addEventListener('click',shred);undoBtn.addEventListener('click',restore);
+fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
+function loadFile(file){if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){notify('Please choose a PDF file.');return}if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(file);selectedFile=file;paper.classList.remove('shredded','shredding');paper.classList.add('uploaded');paper.innerHTML=`<iframe title="PDF preview" src="${fileUrl}#toolbar=0&navpanes=0"></iframe>`;paper.style.opacity='1';paper.style.transform='rotate(-1deg) scale(1)';zone.classList.add('has-file');zone.classList.remove('is-shredded');filename.textContent=file.name;document.getElementById('pageCount').textContent='PDF document';document.getElementById('fileSize').textContent=file.size>1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB';shredded=false;undoBtn.disabled=true;updateStatus(false);notify('PDF loaded locally. Ready to shred.')}
+// The sample document is ready on first load.
+zone.classList.add('has-file');
+window.addEventListener('beforeunload',()=>{if(fileUrl)URL.revokeObjectURL(fileUrl)});
+</script>
+</body>
+</html>
