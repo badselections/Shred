@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1f1f4">
 <title>Shred – تمزيق المستند</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--page:#f1f1f4;--page-dim:#e8e8ec;--red:#e2453c;--ink:#111;--gray:#8e8e93;--navh:80px}
+:root{--page:#f1f1f4;--page-dim:#e8e8ec;--red:#e2453c;--ink:#111;--gray:#8e8e93;--navh:88px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{position:relative;background:var(--page);transition:background .6s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--ink)}
@@ -19,15 +20,15 @@ body.dim{background:var(--page-dim)}
 
 <style>
 nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-events:none}
-.back,.shred{position:absolute;top:28px;height:42px;border:0;border-radius:21px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .4s,transform .15s,background .15s}
+.back,.shred{position:absolute;top:36px;height:42px;border:0;border-radius:21px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .4s,transform .15s,background .15s}
 .back{left:max(16px,calc(50% - 560px));width:42px;cursor:pointer}
-.shred{right:max(16px,calc(50% - 560px));width:96px;gap:5px;color:var(--red);font:600 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
+.shred{right:max(14px,calc(50% - 560px));width:88px;gap:5px;color:var(--red);font:600 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
 .shred:hover{background:#fafafb}
 .shred.pressed{transform:scale(.96);background:#ececef}
 .shred.off{opacity:.5;cursor:default}
-.hTitle{position:absolute;left:50%;top:27px;transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .35s,filter .35s,transform .35s}
+.hTitle{position:absolute;left:50%;top:35px;transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .35s,filter .35s,transform .35s}
 .hTitle b{display:block;font-size:18px;font-weight:600;line-height:22px;letter-spacing:-.3px}
-.hTitle span{display:block;font-size:13px;line-height:17px;color:var(--gray);margin-top:1px}
+.hTitle span{display:block;font-size:12.5px;line-height:17px;color:var(--gray);margin-top:1px}
 .hTitle.hide{opacity:0;filter:blur(3px);transform:translate(-50%,-6px)}
 
 .slot{position:absolute;border:1px dashed #cfcfd6;border-radius:3px;opacity:0;transition:opacity .5s}
@@ -43,11 +44,10 @@ nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-ev
 .doc canvas{display:block;width:100%;height:100%}
 #fx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:7;pointer-events:none}
 
-.slotbar{position:fixed;z-index:30;top:0;left:12px;right:12px;height:16px;border-radius:0 0 14px 14px;background:linear-gradient(#050506,#17171b);box-shadow:inset 0 -1px 0 rgba(255,255,255,.13),0 6px 14px rgba(0,0,0,.12);pointer-events:none}
-.slotbar::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#000;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.slotbar{position:fixed;z-index:30;top:10px;left:18px;right:18px;height:14px;border-radius:8px;background:linear-gradient(#050506,#1a1a1e);box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),0 5px 12px rgba(0,0,0,.14);pointer-events:none}
 .pill{position:fixed;z-index:31;left:50%;top:calc(var(--navh) + 8px);width:var(--ow,331px);height:42px;transform:translate(-50%,-26px) scale(.82);transform-origin:50% 0;opacity:0;pointer-events:none;background:#000;border-radius:21px;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:transform .55s cubic-bezier(.34,1.3,.5,1),opacity .25s}
 .pill.open{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
-@media (min-width:760px){.pill{top:24px}}
+@media (min-width:760px){.pill{top:33px}}
 .isl-in{position:absolute;inset:0;display:flex;align-items:center;padding:0 7px 0 8px}
 .isl-in .dot{width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
 .isl-in .lbl{margin-left:10px;color:#fff;font-size:14px;font-weight:600;letter-spacing:-.1px}
@@ -95,7 +95,7 @@ nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-ev
 (()=>{
 const $=id=>document.getElementById(id);
 const docEl=$('doc'),docCv=$('docCv'),fx=$('fx'),shredBtn=$('shredBtn'),undoBtn=$('undoBtn'),island=$('island'),hTitle=$('hTitle'),slot=$('slot'),cTitle=$('cTitle'),cSub=$('cSub'),rip=$('rip'),autoBtn=$('autoBtn');
-const SW=296,SH=383,S=4,K=.37,NAVH=80,TOP_SMALL=22,ISL_BOT=16,RISE=40;
+const SW=296,SH=383,S=4,K=.37,NAVH=88,TOP_SMALL=30,ISL_BOT=24,RISE=40;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -103,11 +103,12 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 let L={};
 function layout(){
   const vw=innerWidth,vh=innerHeight;
-  const maxH=vh-NAVH-66;
+  const clear=vw<760?54:0;
+  const maxH=vh-NAVH-clear-66;
   const w=Math.max(180,Math.min(470,vw-32,maxH/(SH/SW)));
   const h=w*SH/SW;
   const left=(vw-w)/2;
-  const top=NAVH+Math.max(6,(vh-NAVH-58-h)/2);
+  const top=NAVH+clear+Math.max(6,(vh-NAVH-clear-58-h)/2);
   L={vw,vh,w,h,left,top};
   for(const [el,extra] of [[docEl,0],[slot,0]]){
     el.style.left=left+'px';el.style.top=top+'px';el.style.width=w+'px';el.style.height=h+'px';
