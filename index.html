@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f1f1f4">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shred – تمزيق المستند</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--page:#f1f1f4;--page-dim:#e8e8ec;--red:#e2453c;--ink:#111;--gray:#8e8e93;--navh:88px}
+:root{--page:#f1f1f4;--page-dim:#e8e8ec;--red:#e2453c;--ink:#111;--gray:#8e8e93;--navh:108px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{position:relative;background:var(--page);transition:background .6s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--ink)}
@@ -20,15 +19,15 @@ body.dim{background:var(--page-dim)}
 
 <style>
 nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-events:none}
-.back,.shred{position:absolute;top:36px;height:42px;border:0;border-radius:21px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .4s,transform .15s,background .15s}
+.back,.shred{position:absolute;top:56px;height:42px;border:0;border-radius:21px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .4s,transform .15s,background .15s}
 .back{left:max(16px,calc(50% - 560px));width:42px;cursor:pointer}
-.shred{right:max(14px,calc(50% - 560px));width:88px;gap:5px;color:var(--red);font:600 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
+.shred{right:max(16px,calc(50% - 560px));width:96px;gap:5px;color:var(--red);font:600 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
 .shred:hover{background:#fafafb}
 .shred.pressed{transform:scale(.96);background:#ececef}
 .shred.off{opacity:.5;cursor:default}
-.hTitle{position:absolute;left:50%;top:35px;transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .35s,filter .35s,transform .35s}
+.hTitle{position:absolute;left:50%;top:55px;transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .35s,filter .35s,transform .35s}
 .hTitle b{display:block;font-size:18px;font-weight:600;line-height:22px;letter-spacing:-.3px}
-.hTitle span{display:block;font-size:12.5px;line-height:17px;color:var(--gray);margin-top:1px}
+.hTitle span{display:block;font-size:13px;line-height:17px;color:var(--gray);margin-top:1px}
 .hTitle.hide{opacity:0;filter:blur(3px);transform:translate(-50%,-6px)}
 
 .slot{position:absolute;border:1px dashed #cfcfd6;border-radius:3px;opacity:0;transition:opacity .5s}
@@ -44,11 +43,12 @@ nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-ev
 .doc canvas{display:block;width:100%;height:100%}
 #fx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:7;pointer-events:none}
 
-.slotbar{position:fixed;z-index:30;top:10px;left:18px;right:18px;height:14px;border-radius:8px;background:linear-gradient(#050506,#1a1a1e);box-shadow:inset 0 -1px 0 rgba(255,255,255,.14),0 5px 12px rgba(0,0,0,.14);pointer-events:none}
-.pill{position:fixed;z-index:31;left:50%;top:calc(var(--navh) + 8px);width:var(--ow,331px);height:42px;transform:translate(-50%,-26px) scale(.82);transform-origin:50% 0;opacity:0;pointer-events:none;background:#000;border-radius:21px;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:transform .55s cubic-bezier(.34,1.3,.5,1),opacity .25s}
-.pill.open{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
-@media (min-width:760px){.pill{top:33px}}
-.isl-in{position:absolute;inset:0;display:flex;align-items:center;padding:0 7px 0 8px}
+.island{position:fixed;z-index:30;top:14px;left:50%;width:var(--iw,160px);height:34px;transform:translateX(-50%);background:#000;border-radius:22px;overflow:hidden;transition:width .6s cubic-bezier(.34,1.25,.5,1),height .6s cubic-bezier(.34,1.25,.5,1)}
+.island.open{width:var(--ow,331px);height:42px}
+.island .cam{position:absolute;right:20px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#1a1f3d,#080a14 70%);transition:opacity .25s}
+.island.open .cam{opacity:0}
+.isl-in{position:absolute;inset:0;display:flex;align-items:center;padding:0 7px 0 8px;opacity:0;filter:blur(4px);transition:opacity .3s,filter .3s;pointer-events:none}
+.island.open .isl-in{opacity:1;filter:none;transition-delay:.22s;pointer-events:auto}
 .isl-in .dot{width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
 .isl-in .lbl{margin-left:10px;color:#fff;font-size:14px;font-weight:600;letter-spacing:-.1px}
 .undo{margin-left:auto;height:30px;padding:0 16px;border:0;border-radius:15px;background:#2a2a2e;color:#3b9cff;font:600 14px/30px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer;transition:transform .15s}
@@ -69,8 +69,8 @@ nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-ev
   <button class="shred" id="shredBtn" type="button"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2" width="9" height="5.5" rx="1"/><path d="M2.5 10h15"/><path d="M5 13v4M8.3 13v3M11.7 13v4M15 13v3"/></svg>Shred</button>
 </nav>
 
-<div class="slotbar"></div>
-<div class="pill" id="island">
+<div class="island" id="island">
+  <div class="cam"></div>
   <div class="isl-in">
     <span class="dot"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2" width="9" height="5.5" rx="1"/><path d="M2.5 10h15"/><path d="M5 13v4M8.3 13v3M11.7 13v4M15 13v3"/></svg></span>
     <span class="lbl">Shredded</span>
@@ -95,7 +95,7 @@ nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-ev
 (()=>{
 const $=id=>document.getElementById(id);
 const docEl=$('doc'),docCv=$('docCv'),fx=$('fx'),shredBtn=$('shredBtn'),undoBtn=$('undoBtn'),island=$('island'),hTitle=$('hTitle'),slot=$('slot'),cTitle=$('cTitle'),cSub=$('cSub'),rip=$('rip'),autoBtn=$('autoBtn');
-const SW=296,SH=383,S=4,K=.37,NAVH=88,TOP_SMALL=30,ISL_BOT=24,RISE=40;
+const SW=296,SH=383,S=4,K=.37,NAVH=108,TOP_SMALL=52,ISL_MID=31,RISE=40;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
@@ -103,16 +103,16 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 let L={};
 function layout(){
   const vw=innerWidth,vh=innerHeight;
-  const clear=vw<760?54:0;
-  const maxH=vh-NAVH-clear-66;
+  const maxH=vh-NAVH-66;
   const w=Math.max(180,Math.min(470,vw-32,maxH/(SH/SW)));
   const h=w*SH/SW;
   const left=(vw-w)/2;
-  const top=NAVH+clear+Math.max(6,(vh-NAVH-clear-58-h)/2);
+  const top=NAVH+Math.max(6,(vh-NAVH-58-h)/2);
   L={vw,vh,w,h,left,top};
   for(const [el,extra] of [[docEl,0],[slot,0]]){
     el.style.left=left+'px';el.style.top=top+'px';el.style.width=w+'px';el.style.height=h+'px';
   }
+  document.documentElement.style.setProperty('--iw',Math.max(150,w*K+24)+'px');
   document.documentElement.style.setProperty('--ow',Math.min(331,vw-24)+'px');
   cTitle.style.left=left+'px';cTitle.style.width=w+'px';cTitle.style.top=(top+h*.42)+'px';
 }
@@ -157,30 +157,28 @@ function runShred(){
     const dpr=Math.min(2,window.devicePixelRatio||1),vw=innerWidth,vh=innerHeight;
     fx.width=vw*dpr;fx.height=vh*dpr;
     const g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-    const DW=L.w*K,DH=L.h*K,DX=(vw-DW)/2,DY=TOP_SMALL,LINE=ISL_BOT;
+    const DW=L.w*K,DH=L.h*K,DX=(vw-DW)/2,DY=TOP_SMALL;let rise=0;
     const f=DW/109.5,CW=docCv.width,CH=docCv.height;
     const n=Math.max(18,Math.round(DW/(4.6*f*.8))),cw=DW/n,pieces=[];
-    const T=2000,TOTAL=DH+(DY-LINE);
-    let t0=0,last=0,done=0,rowH=rnd(9,17)*f*.8,first=true;
-    /* the paper rises into the island; every row that passes the slot comes out below it as strips */
+    const T=1500;let t0=0,last=0,spawnY=DH,rowH=rnd(9,17)*f*.8,first=true;
     function spawn(c0,c1){
       for(let i=0;i<n;i++){
         pieces.push({sx:i*CW/n,sw:CW/n,sy:c0/DH*CH,sh:(c1-c0)/DH*CH,w:cw*1.08,h:c1-c0,
-          x:DX+(i+.5)*cw,y:LINE+(c1-c0)/2,vx:(rnd(-26,26)+(i/n-.5)*50)*f,vy:rnd(10,80)*f,
+          x:DX+(i+.5)*cw,y:DY-rise+(c0+c1)/2,vx:(rnd(-26,26)+(i/n-.5)*50)*f,vy:rnd(0,70)*f,
           r:rnd(-.2,.2),vr:rnd(-7,7),age:0,life:rnd(1.0,1.6)});
       }
     }
     function frame(ts){
       if(!t0){t0=ts;last=ts;}
-      const dt=Math.min(.05,(ts-last)/1000),el=ts-t0;last=ts;
-      const p=Math.min(1,el/T),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,rise=TOTAL*(.35*p+.65*e);
-      const c=Math.max(0,Math.min(DH,rise-(DY-LINE)));
-      while(c-done>=rowH&&done<DH){const c1=Math.min(DH,done+rowH);spawn(done,c1);done=c1;rowH=rnd(9,17)*f*.8;}
-      if(p>=1&&done<DH-.5){spawn(done,DH);done=DH;}
+      const dt=Math.min(.05,(ts-last)/1000);last=ts;
+      const p=Math.min(1,(ts-t0)/T),cut=DH*(1-p);rise=RISE*p*p;
+      while(spawnY-cut>=rowH){const c1=spawnY,c0=c1-rowH;spawn(c0,c1);spawnY=c0;rowH=rnd(9,17)*f*.8;}
+      if(p>=1&&spawnY>.5){spawn(0,spawnY);spawnY=0;}
       g.clearRect(0,0,vw,vh);
-      if(c<DH-.5){
-        g.save();g.shadowColor='rgba(0,0,0,.16)';g.shadowBlur=8;g.shadowOffsetY=2;
-        g.drawImage(docCv,0,c/DH*CH,CW,(DH-c)/DH*CH,DX,DY-rise+c,DW,DH-c);
+      if(spawnY>.5){
+        g.save();g.beginPath();g.rect(0,ISL_MID,vw,vh);g.clip();
+        g.shadowColor='rgba(0,0,0,.16)';g.shadowBlur=8;g.shadowOffsetY=2;
+        g.drawImage(docCv,0,0,CW,spawnY/DH*CH,DX,DY-rise,DW,spawnY);
         g.restore();
       }
       if(first){docEl.style.visibility='hidden';first=false;}
@@ -237,7 +235,7 @@ async function doUndo(){
   cTitle.classList.remove('show');slot.classList.remove('on');
   layout();
   docEl.style.transition='none';docEl.style.opacity='0';docEl.style.visibility='visible';
-  docEl.style.transform='translateY('+(ISL_BOT-30-L.top)+'px) scale('+K+')';
+  docEl.style.transform='translateY('+(TOP_SMALL-RISE+10-L.top)+'px) scale('+K+')';
   void docEl.offsetWidth;
   docEl.style.transition='transform .75s cubic-bezier(.3,.7,.2,1),opacity .25s';
   docEl.style.opacity='1';docEl.style.transform='none';
