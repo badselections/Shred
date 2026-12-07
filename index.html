@@ -1,75 +1,265 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#f2f1f5" />
-<title>Shred — Digital Document Shredder</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shred – تمزيق المستند</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f0f4;--ink:#22232a;--muted:#8c8c98;--red:#df5260;--line:#e3e2e8;--card:#fff;--shadow:0 22px 60px #25243a16}
-*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer}.app{max-width:1120px;margin:auto;min-height:100vh;padding:28px 34px 42px;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.04em;font-size:22px}.brandmark{width:38px;height:38px;border-radius:12px;background:#252630;color:white;display:grid;place-items:center;font-size:19px}.brand small{display:block;color:#9695a0;font-size:10px;letter-spacing:.16em;font-weight:700;margin-top:2px}.secure{font-size:12px;color:#777985;background:#e8e7ed;border:1px solid #dedde5;padding:9px 13px;border-radius:30px;display:flex;gap:7px;align-items:center}.secure i{width:7px;height:7px;border-radius:50%;background:#50b783;display:inline-block}
-.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:46px;align-items:center;padding:58px 0 30px}.stage{min-height:690px;background:linear-gradient(145deg,#f8f7fa,#ecebf1);border:1px solid #e4e3e9;border-radius:30px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:28px 28px 34px}.stage:before{content:"";position:absolute;width:460px;height:460px;border-radius:50%;background:#fff8;filter:blur(65px);top:80px;left:calc(50% - 230px);pointer-events:none}.stagehead{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;color:#777985;font-size:12px;letter-spacing:.02em}.filemeta{display:flex;align-items:center;gap:9px}.pdficon{width:27px;height:31px;border:1.5px solid #d35a66;border-radius:5px;color:#d35a66;font-size:8px;font-weight:800;display:grid;place-items:center}.status{background:#fff;border:1px solid #f0d9dc;color:#d34f5c;border-radius:20px;padding:7px 11px;font-weight:650;font-size:11px;display:flex;align-items:center;gap:6px}.status.done{color:#278b63;border-color:#cce8da;background:#f5fffa}.paper-zone{position:relative;flex:1;width:100%;display:grid;place-items:center;min-height:520px;perspective:1000px}.paper{position:relative;width:min(340px,72%);height:460px;background:#fff;box-shadow:0 18px 38px #25243a22,0 2px 7px #25243a12;padding:34px 30px;transform:rotate(-1deg);transition:transform .5s,opacity .4s;overflow:hidden;z-index:2}.paper:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff9 48%,transparent 60%);pointer-events:none}.doc-title{text-align:center;font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:.07em;margin:0 0 8px}.doc-sub{text-align:center;color:#777;font:italic 8px Georgia;margin-bottom:22px}.doc-line{height:4px;background:#e5e5e5;border-radius:5px;margin:8px 0}.doc-line.short{width:65%}.doc-line.mid{width:83%}.doc-section{font:700 8px Georgia;margin:15px 0 5px}.doc-copy{font:7px/1.6 Georgia;color:#666}.signature{display:flex;justify-content:space-between;margin-top:30px}.signature span{width:43%;border-top:1px solid #ccc;padding-top:5px;color:#999;font:7px Georgia}.paper.uploaded{padding:0;background:#fff}.paper.uploaded iframe{width:100%;height:100%;border:0;background:#fff}.paper.shredding{animation:paperCollapse 1.3s cubic-bezier(.6,0,.8,.3) forwards}.paper.shredded{opacity:0;transform:scale(.08) translateY(150px);pointer-events:none}
-@keyframes paperCollapse{0%{transform:rotate(-1deg) scale(1);opacity:1;filter:none}35%{transform:rotate(2deg) scale(.94,.78);filter:blur(.3px)}70%{transform:rotate(-4deg) scale(.48,.23) translateY(80px);opacity:.8;filter:blur(1px)}100%{transform:rotate(5deg) scale(.08,.04) translateY(170px);opacity:0;filter:blur(3px)}}
-.shred-particle{position:absolute;z-index:5;width:var(--w);height:var(--h);background:linear-gradient(90deg,#fff,#e8e7e7);box-shadow:0 2px 5px #5552;left:var(--x);top:var(--y);opacity:0;transform:rotate(var(--r));animation:fly var(--dur) cubic-bezier(.15,.65,.35,1) var(--delay) forwards}@keyframes fly{0%{opacity:0;transform:translate(0,0) rotate(var(--r)) scale(.8)}12%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(var(--spin)) scale(.35)}}
-.empty-state{position:absolute;z-index:1;text-align:center;color:#a2a1aa;max-width:260px}.empty-state .upload-symbol{width:52px;height:52px;border:1.5px dashed #c5c4ce;border-radius:16px;display:grid;place-items:center;margin:0 auto 13px;font-size:23px}.empty-state b{display:block;color:#777985;font-size:13px;margin-bottom:5px}.empty-state span{font-size:11px}.paper-zone.has-file .empty-state{display:none}.paper-zone.is-shredded .empty-state{display:block}.paper-zone.is-shredded .empty-state .upload-symbol{border-color:#b8dcca;color:#36a276}
-.stagefoot{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;color:#9a99a3;font-size:11px}.pages{display:flex;gap:5px;align-items:center}.pages b{color:#555660;font-weight:650}.dots{display:flex;gap:4px}.dots i{width:4px;height:4px;border-radius:50%;background:#c8c7d0}
-.panel{align-self:center}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.18em;color:#b15b64;margin-bottom:13px}.panel h1{font-size:clamp(36px,4vw,54px);line-height:1.04;letter-spacing:-.055em;margin:0 0 17px;font-weight:760}.panel h1 em{font-family:Georgia,serif;font-weight:400;color:#a7a5af}.intro{color:#85848f;font-size:14px;line-height:1.7;margin:0 0 28px;max-width:340px}.actions{display:grid;gap:10px}.primary,.secondary{height:54px;border-radius:15px;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .2s,box-shadow .2s}.primary{background:#252630;color:white;box-shadow:0 8px 18px #25263025}.primary:hover{transform:translateY(-2px);box-shadow:0 12px 24px #25263030}.primary:disabled{opacity:.4;cursor:not-allowed;transform:none}.secondary{background:transparent;border:1px solid #d8d7df;color:#686873}.secondary:hover{background:#fff}.upload{font-size:12px;color:#9998a2;text-align:center;margin-top:14px}.upload label{color:#5f5e69;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.upload input{display:none}.hint{border-top:1px solid #dfdee5;margin-top:32px;padding-top:20px;display:flex;gap:11px;color:#9998a2;font-size:11px;line-height:1.55}.hint-icon{font-size:16px;color:#b15b64}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#252630;color:white;padding:12px 18px;border-radius:30px;font-size:12px;box-shadow:var(--shadow);transition:.3s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:800px){.app{padding:20px 18px 28px}.main{grid-template-columns:1fr;gap:30px;padding:34px 0 0}.stage{min-height:590px;padding:22px 18px 25px;border-radius:24px;order:1}.paper-zone{min-height:450px}.paper{height:390px;width:min(300px,78%);padding:28px 24px}.panel{order:0;text-align:center}.panel .intro{margin-left:auto;margin-right:auto}.actions{max-width:420px;margin:auto}.hint{max-width:420px;margin:25px auto 0;text-align:left}.secure{font-size:10px}.brand{font-size:19px}}
-@media(max-width:390px){.stage{min-height:540px}.paper-zone{min-height:400px}.paper{height:360px}.panel h1{font-size:38px}}
+:root{--page:#f1f1f4;--page-dim:#e8e8ec;--red:#e2453c;--ink:#111;--gray:#8e8e93;--navh:108px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{position:relative;background:var(--page);transition:background .6s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--ink)}
+body.dim{background:var(--page-dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar"><div class="brand"><div class="brandmark">✳</div><div>SHRED<small>PRIVATE BY DESIGN</small></div></div><div class="secure"><i></i> Files stay on this device</div></header>
-  <main class="main">
-    <section class="stage" aria-label="Document preview">
-      <div class="stagehead"><div class="filemeta"><div class="pdficon">PDF</div><span id="filename">Lease-draft</span></div><div class="status" id="status"><span>▣</span> Ready to shred</div></div>
-      <div class="paper-zone" id="paperZone">
-        <div class="empty-state"><div class="upload-symbol">＋</div><b id="emptyTitle">Your document goes here</b><span>Upload a PDF to preview it, or try the sample document.</span></div>
-        <article class="paper" id="paper">
-          <h2 class="doc-title">RESIDENTIAL LEASE AGREEMENT</h2><div class="doc-sub">A simple agreement between the parties</div>
-          <div class="doc-copy">This Lease Agreement is entered into on March 3, 2026, by and between the property owner and the tenant listed below.</div>
-          <div class="doc-section">1. PREMISES</div><div class="doc-copy">The Owner agrees to lease the residential premises located at the address described in this agreement.</div>
-          <div class="doc-section">2. TERM</div><div class="doc-copy">The tenancy begins on April 1, 2026 and continues for a period of twelve months.</div>
-          <div class="doc-section">3. RENT</div><div class="doc-copy">The Tenant agrees to pay rent monthly in advance. Payment is due on the first day of each month.</div>
-          <div class="doc-section">4. SECURITY DEPOSIT</div><div class="doc-copy">A security deposit will be held during the term of this agreement, subject to its conditions.</div>
-          <div class="doc-section">5. UTILITIES</div><div class="doc-copy">The Tenant is responsible for utilities and services used at the premises unless agreed otherwise.</div>
-          <div class="doc-section">6. PETS</div><div class="doc-copy">Pets are permitted only with prior written approval from the Owner.</div>
-          <div class="signature"><span>Landlord</span><span>Tenant</span></div>
-        </article>
-      </div>
-      <div class="stagefoot"><div class="pages">▤ <b id="pageCount">3 pages</b> <span>·</span> <span id="fileSize">214 KB</span></div><div class="dots"><i></i><i></i><i></i></div></div>
-    </section>
-    <section class="panel">
-      <div class="eyebrow">A CLEAN DIGITAL EXIT</div>
-      <h1>Make it<br><em>disappear.</em></h1>
-      <p class="intro">Shred sensitive documents with a satisfying little moment of destruction. No complicated steps. Just let it go.</p>
-      <div class="actions">
-        <button class="primary" id="shredBtn"><span>▤</span> Shred document</button>
-        <button class="secondary" id="undoBtn" disabled><span>↶</span> Restore document</button>
-      </div>
-      <div class="upload">or <label for="fileInput">choose a PDF</label> from your device<input id="fileInput" type="file" accept="application/pdf,.pdf"></div>
-      <div class="hint"><span class="hint-icon">✦</span><span><b>Private by design.</b> This demo processes your selected file locally in your browser. It is not uploaded to a server.</span></div>
-    </section>
-  </main>
+
+<style>
+nav{position:fixed;left:0;right:0;top:0;height:var(--navh);z-index:10;pointer-events:none}
+.back,.shred{position:absolute;top:56px;height:42px;border:0;border-radius:21px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .4s,transform .15s,background .15s}
+.back{left:max(16px,calc(50% - 560px));width:42px;cursor:pointer}
+.shred{right:max(16px,calc(50% - 560px));width:96px;gap:5px;color:var(--red);font:600 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
+.shred:hover{background:#fafafb}
+.shred.pressed{transform:scale(.96);background:#ececef}
+.shred.off{opacity:.5;cursor:default}
+.hTitle{position:absolute;left:50%;top:55px;transform:translateX(-50%);text-align:center;white-space:nowrap;transition:opacity .35s,filter .35s,transform .35s}
+.hTitle b{display:block;font-size:18px;font-weight:600;line-height:22px;letter-spacing:-.3px}
+.hTitle span{display:block;font-size:13px;line-height:17px;color:var(--gray);margin-top:1px}
+.hTitle.hide{opacity:0;filter:blur(3px);transform:translate(-50%,-6px)}
+
+.slot{position:absolute;border:1px dashed #cfcfd6;border-radius:3px;opacity:0;transition:opacity .5s}
+.slot.on{opacity:1}
+.cTitle{position:absolute;text-align:center;opacity:0;transition:opacity .4s}
+.cTitle.show{opacity:1}
+.cTitle b{position:relative;display:inline-block;font-size:17px;font-weight:600;line-height:22px;letter-spacing:-.2px;transition:color .4s}
+.cTitle b::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:1.8px;background:#b5524c;transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.cTitle.struck b{color:#4a4a50}
+.cTitle.struck b::after{transform:scaleX(1)}
+.cTitle span{display:block;font-size:12.5px;line-height:17px;color:#a0a0a6}
+.doc{position:absolute;transform-origin:50% 0;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.1),0 10px 30px rgba(0,0,0,.08);z-index:6}
+.doc canvas{display:block;width:100%;height:100%}
+#fx{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:7;pointer-events:none}
+
+.island{position:fixed;z-index:30;top:14px;left:50%;width:var(--iw,160px);height:34px;transform:translateX(-50%);background:#000;border-radius:22px;overflow:hidden;transition:width .6s cubic-bezier(.34,1.25,.5,1),height .6s cubic-bezier(.34,1.25,.5,1)}
+.island.open{width:var(--ow,331px);height:42px}
+.island .cam{position:absolute;right:20px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#1a1f3d,#080a14 70%);transition:opacity .25s}
+.island.open .cam{opacity:0}
+.isl-in{position:absolute;inset:0;display:flex;align-items:center;padding:0 7px 0 8px;opacity:0;filter:blur(4px);transition:opacity .3s,filter .3s;pointer-events:none}
+.island.open .isl-in{opacity:1;filter:none;transition-delay:.22s;pointer-events:auto}
+.isl-in .dot{width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
+.isl-in .lbl{margin-left:10px;color:#fff;font-size:14px;font-weight:600;letter-spacing:-.1px}
+.undo{margin-left:auto;height:30px;padding:0 16px;border:0;border-radius:15px;background:#2a2a2e;color:#3b9cff;font:600 14px/30px -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer;transition:transform .15s}
+.undo:active{transform:scale(.95)}
+
+.rip{position:fixed;z-index:40;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(110,110,122,.5),rgba(110,110,122,.32));opacity:0;pointer-events:none}
+.rip.go{animation:rip .6s ease-out}
+@keyframes rip{0%{transform:scale(.4);opacity:0}25%{opacity:1}70%{opacity:.9}100%{transform:scale(1.05);opacity:0}}
+
+.ctl{position:fixed;z-index:20;left:0;right:0;bottom:14px;display:flex;align-items:center;justify-content:center;gap:12px;font:500 14px/1 "Inter",-apple-system,system-ui,sans-serif;color:#7a7a82}
+.ctl button{border:0;background:#fff;color:#444;padding:9px 16px;border-radius:20px;font:600 13px/1 "Inter",-apple-system,system-ui,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+.ctl button.on{background:#111;color:#fff}
+</style>
+
+<nav>
+  <button class="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="hTitle" id="hTitle"><b>Lease-draft</b><span>PDF · 3 pages · 214 KB</span></div>
+  <button class="shred" id="shredBtn" type="button"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2" width="9" height="5.5" rx="1"/><path d="M2.5 10h15"/><path d="M5 13v4M8.3 13v3M11.7 13v4M15 13v3"/></svg>Shred</button>
+</nav>
+
+<div class="island" id="island">
+  <div class="cam"></div>
+  <div class="isl-in">
+    <span class="dot"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2" width="9" height="5.5" rx="1"/><path d="M2.5 10h15"/><path d="M5 13v4M8.3 13v3M11.7 13v4M15 13v3"/></svg></span>
+    <span class="lbl">Shredded</span>
+    <button class="undo" id="undoBtn" type="button">Undo</button>
+  </div>
 </div>
-<div class="toast" id="toast">Document shredded.</div>
+
+<main>
+  <div class="slot" id="slot"></div>
+  <div class="cTitle" id="cTitle"><b>Lease-draft</b><span id="cSub">Shredding · 3 pages</span></div>
+  <div class="doc" id="doc"><canvas id="docCv"></canvas></div>
+</main>
+<canvas id="fx"></canvas>
+<div class="rip" id="rip"></div>
+
+<div class="ctl" dir="rtl" lang="ar">
+  <span>اضغط على Shred</span>
+  <button id="autoBtn" type="button">تشغيل تلقائي</button>
+</div>
+
 <script>
-const paper=document.getElementById('paper'), zone=document.getElementById('paperZone'), shredBtn=document.getElementById('shredBtn'), undoBtn=document.getElementById('undoBtn'), statusEl=document.getElementById('status'), fileInput=document.getElementById('fileInput'), filename=document.getElementById('filename'), toast=document.getElementById('toast');
-let shredded=false, busy=false, fileUrl=null, selectedFile=null, toastTimer;
-function notify(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300)}
-function updateStatus(done){statusEl.className='status'+(done?' done':'');statusEl.innerHTML=done?'<span>✓</span> Shredded':'<span>▣</span> Ready to shred'}
-function particles(){const rect=paper.getBoundingClientRect(), parent=zone.getBoundingClientRect();for(let i=0;i<54;i++){const p=document.createElement('i');p.className='shred-particle';const x=rect.left-parent.left+Math.random()*rect.width*.9,y=rect.top-parent.top+rect.height*.65+Math.random()*35;p.style.setProperty('--x',x+'px');p.style.setProperty('--y',y+'px');p.style.setProperty('--w',(5+Math.random()*13)+'px');p.style.setProperty('--h',(12+Math.random()*30)+'px');p.style.setProperty('--r',(Math.random()*35-17)+'deg');p.style.setProperty('--tx',(Math.random()*440-220)+'px');p.style.setProperty('--ty',(180+Math.random()*340)+'px');p.style.setProperty('--spin',(Math.random()*900-450)+'deg');p.style.setProperty('--dur',(850+Math.random()*800)+'ms');p.style.setProperty('--delay',(Math.random()*360)+'ms');zone.appendChild(p);setTimeout(()=>p.remove(),2300)}}
-function shred(){if(busy||shredded)return;busy=true;shredBtn.disabled=true;particles();paper.classList.add('shredding');setTimeout(()=>{paper.classList.remove('shredding');paper.classList.add('shredded');zone.classList.add('is-shredded');shredded=true;busy=false;undoBtn.disabled=false;shredBtn.disabled=false;updateStatus(true);notify('Document shredded. Nice and clean.');},1350)}
-function restore(){if(busy||!shredded)return;busy=true;paper.classList.remove('shredded');zone.classList.remove('is-shredded');paper.style.transition='none';paper.style.opacity='0';paper.style.transform='scale(.08) translateY(120px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{paper.style.transition='transform .65s cubic-bezier(.2,.8,.2,1),opacity .5s';paper.style.opacity='1';paper.style.transform='rotate(-1deg) scale(1)';setTimeout(()=>{busy=false;shredded=false;undoBtn.disabled=true;updateStatus(false);notify('Document restored.');},680)}))}
-shredBtn.addEventListener('click',shred);undoBtn.addEventListener('click',restore);
-fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
-function loadFile(file){if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){notify('Please choose a PDF file.');return}if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(file);selectedFile=file;paper.classList.remove('shredded','shredding');paper.classList.add('uploaded');paper.innerHTML=`<iframe title="PDF preview" src="${fileUrl}#toolbar=0&navpanes=0"></iframe>`;paper.style.opacity='1';paper.style.transform='rotate(-1deg) scale(1)';zone.classList.add('has-file');zone.classList.remove('is-shredded');filename.textContent=file.name;document.getElementById('pageCount').textContent='PDF document';document.getElementById('fileSize').textContent=file.size>1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB';shredded=false;undoBtn.disabled=true;updateStatus(false);notify('PDF loaded locally. Ready to shred.')}
-// The sample document is ready on first load.
-zone.classList.add('has-file');
-window.addEventListener('beforeunload',()=>{if(fileUrl)URL.revokeObjectURL(fileUrl)});
+(()=>{
+const $=id=>document.getElementById(id);
+const docEl=$('doc'),docCv=$('docCv'),fx=$('fx'),shredBtn=$('shredBtn'),undoBtn=$('undoBtn'),island=$('island'),hTitle=$('hTitle'),slot=$('slot'),cTitle=$('cTitle'),cSub=$('cSub'),rip=$('rip'),autoBtn=$('autoBtn');
+const SW=296,SH=383,S=4,K=.37,NAVH=108,TOP_SMALL=52,ISL_BOT=48,RISE=40;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- layout: the document is centred under the nav ---------- */
+let L={};
+function layout(){
+  const vw=innerWidth,vh=innerHeight;
+  const maxH=vh-NAVH-66;
+  const w=Math.max(180,Math.min(470,vw-32,maxH/(SH/SW)));
+  const h=w*SH/SW;
+  const left=(vw-w)/2;
+  const top=NAVH+Math.max(6,(vh-NAVH-58-h)/2);
+  L={vw,vh,w,h,left,top};
+  for(const [el,extra] of [[docEl,0],[slot,0]]){
+    el.style.left=left+'px';el.style.top=top+'px';el.style.width=w+'px';el.style.height=h+'px';
+  }
+  document.documentElement.style.setProperty('--iw',Math.max(150,w*K+24)+'px');
+  document.documentElement.style.setProperty('--ow',Math.min(331,vw-24)+'px');
+  cTitle.style.left=left+'px';cTitle.style.width=w+'px';cTitle.style.top=(top+h*.42)+'px';
+}
+addEventListener('resize',layout);layout();
+
+/* ---------- draw the lease document (in 296x383 units) ---------- */
+function drawDoc(){
+  docCv.width=SW*S;docCv.height=SH*S;
+  const g=docCv.getContext('2d');g.scale(S,S);
+  const serif='Georgia,"Times New Roman",Times,serif';
+  g.fillStyle='#fff';g.fillRect(0,0,SW,SH);
+  const spaced=(t,cx,y,sp)=>{let w=0;for(const ch of t)w+=g.measureText(ch).width+sp;w-=sp;let x=cx-w/2;g.textAlign='left';for(const ch of t){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp;}};
+  g.fillStyle='#161616';g.font='bold 9.4px '+serif;spaced('RESIDENTIAL LEASE AGREEMENT',148,40,.55);
+  g.fillStyle='#8a8a8a';g.font='italic 6.1px '+serif;g.textAlign='center';g.fillText('Draft for review · March 3, 2026',148,51);
+  g.textAlign='left';g.fillStyle='#262626';g.font='6.7px '+serif;
+  [['This Lease Agreement is entered into on March 3, 2026, by and',67],['between Harbor & Pine Properties LLC (“Landlord”) and Maya Chen',77],['(“Tenant”) for the premises described below.',86.5]].forEach(([t,y])=>g.fillText(t,28,y));
+  const sec=[
+   ['1. Premises',104,[['2418 SE Alder Street, Apt 4B, Portland, Oregon 97214.',115]]],
+   ['2. Term',131,[['Twelve (12) months, beginning April 1, 2026 and ending',142],['March 31, 2027.',153.5]]],
+   ['3. Rent',169,[['$2,350.00 per month, due on the first day of each month. A late',180],['fee of $50.00 applies after the fourth day (ORS 90.260).',191]]],
+   ['4. Security Deposit',208,[['$2,350.00, held and returned in accordance with ORS 90.300.',218]]],
+   ['5. Utilities',235,[['Tenant pays electricity and internet. Landlord pays water,',246],['sewer and garbage.',256]]],
+   ['6. Pets',271,[['One cat is permitted with a $300.00 refundable pet deposit.',282]]]
+  ];
+  sec.forEach(([h,y,ls])=>{g.font='bold 6.9px '+serif;g.fillStyle='#161616';g.fillText(h,28,y);g.font='6.7px '+serif;g.fillStyle='#262626';ls.forEach(([t,yy])=>g.fillText(t,28,yy));});
+  g.strokeStyle='#666';g.lineWidth=.55;
+  g.beginPath();g.moveTo(28,325);g.lineTo(132,325);g.moveTo(164,325);g.lineTo(269,325);g.stroke();
+  g.fillStyle='#777';g.font='5.2px '+serif;g.fillText('Landlord',28,334);g.fillText('Tenant',164,334);
+  g.fillStyle='#b0b0b0';g.font='4.8px '+serif;g.fillText('Lease-draft.pdf',28,369);g.textAlign='right';g.fillText('Page 1 of 3',268,369);
+}
+drawDoc();
+
+function ripple(el){
+  const r=el.getBoundingClientRect();
+  rip.style.left=(r.left+r.width/2-22)+'px';rip.style.top=(r.top+r.height/2-22)+'px';
+  rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go');
+}
+
+/* ---------- the shredding (canvas) ---------- */
+function runShred(){
+  return new Promise(resolve=>{
+    const dpr=Math.min(2,window.devicePixelRatio||1),vw=innerWidth,vh=innerHeight;
+    fx.width=vw*dpr;fx.height=vh*dpr;
+    const g=fx.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+    const DW=L.w*K,DH=L.h*K,DX=(vw-DW)/2,DY=TOP_SMALL,LINE=ISL_BOT;
+    const f=DW/109.5,CW=docCv.width,CH=docCv.height;
+    const n=Math.max(18,Math.round(DW/(4.6*f*.8))),cw=DW/n,pieces=[];
+    const T=2000,TOTAL=DH+(DY-LINE);
+    let t0=0,last=0,done=0,rowH=rnd(9,17)*f*.8,first=true;
+    /* the paper rises into the island; every row that passes the slot comes out below it as strips */
+    function spawn(c0,c1){
+      for(let i=0;i<n;i++){
+        pieces.push({sx:i*CW/n,sw:CW/n,sy:c0/DH*CH,sh:(c1-c0)/DH*CH,w:cw*1.08,h:c1-c0,
+          x:DX+(i+.5)*cw,y:LINE+(c1-c0)/2,vx:(rnd(-26,26)+(i/n-.5)*50)*f,vy:rnd(10,80)*f,
+          r:rnd(-.2,.2),vr:rnd(-7,7),age:0,life:rnd(1.0,1.6)});
+      }
+    }
+    function frame(ts){
+      if(!t0){t0=ts;last=ts;}
+      const dt=Math.min(.05,(ts-last)/1000),el=ts-t0;last=ts;
+      const p=Math.min(1,el/T),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,rise=TOTAL*(.35*p+.65*e);
+      const c=Math.max(0,Math.min(DH,rise-(DY-LINE)));
+      while(c-done>=rowH&&done<DH){const c1=Math.min(DH,done+rowH);spawn(done,c1);done=c1;rowH=rnd(9,17)*f*.8;}
+      if(p>=1&&done<DH-.5){spawn(done,DH);done=DH;}
+      g.clearRect(0,0,vw,vh);
+      if(c<DH-.5){
+        g.save();g.shadowColor='rgba(0,0,0,.16)';g.shadowBlur=8;g.shadowOffsetY=2;
+        g.drawImage(docCv,0,c/DH*CH,CW,(DH-c)/DH*CH,DX,DY-rise+c,DW,DH-c);
+        g.restore();
+      }
+      if(first){docEl.style.visibility='hidden';first=false;}
+      for(let i=pieces.length-1;i>=0;i--){
+        const q=pieces[i];q.age+=dt;
+        if(q.age>=q.life){pieces.splice(i,1);continue;}
+        q.vy+=420*f*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;
+        const fr=q.age/q.life,a=fr<.55?1:1-(fr-.55)/.45;
+        g.save();g.translate(q.x,q.y);g.rotate(q.r);
+        g.globalAlpha=a;g.shadowColor='rgba(0,0,0,.18)';g.shadowBlur=2;g.shadowOffsetY=1;
+        g.fillStyle='#b9b9c1';g.fillRect(-q.w/2,-q.h/2,q.w,q.h);
+        g.shadowColor='transparent';g.globalAlpha=a*.8;
+        g.drawImage(docCv,q.sx,q.sy,q.sw,q.sh,-q.w/2,-q.h/2,q.w,q.h);
+        g.restore();
+      }
+      if(p>=1&&!pieces.length){g.clearRect(0,0,vw,vh);resolve();return;}
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+/* ---------- flow ---------- */
+let state='idle'; // idle | busy | shredded
+async function doShred(){
+  if(state!=='idle')return;state='busy';
+  layout();
+  ripple(shredBtn);shredBtn.classList.add('pressed');
+  await sleep(260);shredBtn.classList.remove('pressed');
+  await sleep(480);
+  document.body.classList.add('dim');
+  hTitle.classList.add('hide');
+  cSub.textContent='Shredding · 3 pages';cTitle.classList.add('show');
+  docEl.style.transition='transform .72s cubic-bezier(.45,0,.2,1)';
+  docEl.style.transform='translateY('+(TOP_SMALL-L.top)+'px) scale('+K+')';
+  await sleep(780);
+  cTitle.classList.add('struck');
+  await runShred();
+  await sleep(150);
+  cSub.textContent='Shredded · 3 pages';
+  slot.classList.add('on');
+  shredBtn.classList.add('off');
+  island.classList.add('open');
+  state='shredded';
+}
+async function doUndo(){
+  if(state!=='shredded')return;state='busy';
+  ripple(undoBtn);await sleep(320);
+  island.classList.remove('open');
+  cTitle.classList.remove('struck');
+  await sleep(480);
+  shredBtn.classList.remove('off');
+  await sleep(250);
+  cTitle.classList.remove('show');slot.classList.remove('on');
+  layout();
+  docEl.style.transition='none';docEl.style.opacity='0';docEl.style.visibility='visible';
+  docEl.style.transform='translateY('+(TOP_SMALL-RISE+10-L.top)+'px) scale('+K+')';
+  void docEl.offsetWidth;
+  docEl.style.transition='transform .75s cubic-bezier(.3,.7,.2,1),opacity .25s';
+  docEl.style.opacity='1';docEl.style.transform='none';
+  hTitle.classList.remove('hide');document.body.classList.remove('dim');
+  await sleep(800);
+  docEl.style.transition='';
+  state='idle';
+}
+shredBtn.addEventListener('click',doShred);
+undoBtn.addEventListener('click',doUndo);
+
+/* ---------- auto demo loop ---------- */
+let auto=false;
+async function loop(){
+  while(auto){
+    if(state==='idle'){await doShred();await sleep(900);}
+    else if(state==='shredded'){await doUndo();await sleep(1500);}
+    else await sleep(100);
+  }
+}
+autoBtn.addEventListener('click',()=>{auto=!auto;autoBtn.classList.toggle('on',auto);autoBtn.textContent=auto?'إيقاف التشغيل التلقائي':'تشغيل تلقائي';if(auto)loop();});
+})();
 </script>
 </body>
 </html>
